@@ -2,14 +2,13 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MagiayPoesía | LaEstación</title>
     <style>
         body { 
             margin: 0; font-family: 'Segoe UI', sans-serif; 
-            background: radial-gradient(circle at center, #240d33 0%, #110a26 50%, #05070c 100%);
-            background-size: 400% 400%;
-            display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #f8fafc;
+            background-color: #060919; 
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; min-height: 100dvh; color: #f8fafc;
             position: relative;
             overflow: hidden;
         }
@@ -19,49 +18,57 @@
             position: absolute;
             top: -50%; left: -50%; width: 200%; height: 200%;
             background-image: 
+                radial-gradient(white 0.5px, transparent 1px),
                 radial-gradient(white 1px, transparent 2px),
-                radial-gradient(white 1px, transparent 3px),
-                radial-gradient(white 2px, transparent 4px);
-            background-size: 550px 550px, 350px 350px, 250px 250px;
+                radial-gradient(white 1px, transparent 3px);
+            background-size: 275px 275px, 175px 175px, 125px 125px;
             background-position: 0 0, 40px 60px, 130px 270px;
             opacity: 0.6;
             pointer-events: none;
-            animation: moverEstrellas 60s linear infinite;
+            animation: moverEstrellas 30s linear infinite;
         }
 
         @keyframes moverEstrellas {
             0% { transform: translateY(0) translateX(0); }
-            100% { transform: translateY(550px) translateX(350px); }
+            100% { transform: translateY(275px) translateX(175px); } 
         }
 
         .registro-box { 
             background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(15px);
-            padding: 40px; border-radius: 25px; border: 1px solid rgba(168, 85, 247, 0.2);
-            text-align: center; width: 320px; transition: 0.5s;
+            padding: 25px; border-radius: 25px; border: 1px solid rgba(168, 85, 247, 0.2);
+            text-align: center; 
+            width: 90%; max-width: 360px; 
+            transition: 0.5s;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
             z-index: 10;
+            box-sizing: border-box;
         }
         
         .logo-avatar { 
-            width: 80px; height: 80px; background: rgba(168, 85, 247, 0.15);
+            width: 70px; height: 70px; background: rgba(168, 85, 247, 0.15);
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 15px auto; font-size: 2rem; font-weight: bold; border: 2px solid rgba(168, 85, 247, 0.4);
+            margin: 0 auto 10px auto; font-size: 1.7rem; font-weight: bold; border: 2px solid rgba(168, 85, 247, 0.4);
             color: #d8b4fe;
         }
+
+        h1 {
+            font-size: 1.8rem; 
+            margin: 5px 0 10px 0;
+        }
         
-        input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 12px; box-sizing: border-box; background: rgba(30, 41, 59, 0.8); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.1); }
+        input { width: 100%; padding: 12px; margin: 6px 0; border: none; border-radius: 12px; box-sizing: border-box; background: rgba(30, 41, 59, 0.8); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.1); }
         input::placeholder { color: #94a3b8; }
         input:focus { outline: none; border-color: #a855f7; }
 
-        button { width: 100%; padding: 15px; margin-top: 10px; border: none; border-radius: 12px; background: linear-gradient(135deg, #9333ea, #c084fc); color: #ffffff; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4); }
-        button:hover { background: linear-gradient(135deg, #7e22ce, #a855f7); }
+        button { width: 100%; padding: 14px; margin-top: 8px; border: none; border-radius: 12px; background: rgba(30, 41, 59, 0.6); color: #ffffff; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: none; border: 1px solid rgba(168, 85, 247, 0.3); }
+        button:hover { background: rgba(147, 51, 234, 0.4); border-color: #c084fc; }
         
-        .live-indicator { display: inline-flex; align-items: center; font-size: 0.8rem; margin-top: 10px; color: #cbd5e1; }
+        .live-indicator { display: inline-flex; align-items: center; font-size: 0.8rem; margin-top: 5px; color: #cbd5e1; }
         .dot { width: 8px; height: 8px; background: #f43f5e; border-radius: 50%; margin-right: 8px; animation: blink 1.5s infinite; box-shadow: 0 0 8px #f43f5e; }
         @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
         
-        .btn-radio { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(168, 85, 247, 0.3); margin-top: 15px; color: #e2e8f0; box-shadow: none; }
-        .btn-radio:hover { background: rgba(30, 41, 59, 0.9); border-color: #a855f7; }
+        .btn-radio { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(168, 85, 247, 0.3); margin-top: 10px; color: #e2e8f0; box-shadow: none; }
+        .btn-radio:hover { background: rgba(147, 51, 234, 0.4); border-color: #c084fc; color: #ffffff; }
 
         .hidden { display: none; }
     </style>
@@ -82,7 +89,7 @@
             </form>
 
             <button class="btn-radio" onclick="window.open('radio.html', '_blank')">ESCUCHA LA RADIO</button>
-            <p id="contador" style="font-size: 0.8rem; opacity: 0.7; margin-top: 15px;"></p>
+            <p id="contador" style="font-size: 0.8rem; opacity: 0.7; margin-top: 10px; margin-bottom: 0;"></p>
         </div>
 
         <div id="graciasArea" class="hidden">
@@ -95,6 +102,24 @@
     <script>
         const apiKey = 'sb_publishable_-TqIb46WKe8f1Tjh7ftJvQ_kF6XtUv2';
         const url = 'https://ibjxqdgfzohkzhepqfqa.supabase.co/rest/v1/usuarios';
+
+        // Función para reproducir sonido de éxito al enviar
+        function reproducirSonidoExito() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // Nota D5
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1); // Nota A5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } catch(e) { console.error("Audio no soportado", e); }
+        }
 
         // Función para actualizar contador
         async function actualizarContador() {
@@ -131,6 +156,7 @@
                 });
 
                 if (res.ok) {
+                    reproducirSonidoExito();
                     document.getElementById('formularioArea').classList.add('hidden');
                     document.getElementById('graciasArea').classList.remove('hidden');
                 } else {
