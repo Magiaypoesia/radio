@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MagiayPoesía | LaEstación</title>
+    <style>
+        body { 
+            margin: 0; font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #31103c);
+            background-size: 400% 400%; animation: gradientBG 10s ease infinite;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #f8fafc;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .registro-box { 
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 25px; border: 1px solid rgba(168, 85, 247, 0.2);
+            text-align: center; width: 320px; transition: 0.5s;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .logo-avatar { 
+            width: 80px; height: 80px; background: rgba(168, 85, 247, 0.15);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px auto; font-size: 2rem; font-weight: bold; border: 2px solid rgba(168, 85, 247, 0.4);
+            color: #d8b4fe;
+        }
+        
+        input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 12px; box-sizing: border-box; background: rgba(30, 41, 59, 0.8); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.1); }
+        input::placeholder { color: #94a3b8; }
+        input:focus { outline: none; border-color: #a855f7; }
+
+        button { width: 100%; padding: 15px; margin-top: 10px; border: none; border-radius: 12px; background: linear-gradient(135deg, #9333ea, #c084fc); color: #ffffff; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4); }
+        button:hover { background: linear-gradient(135deg, #7e22ce, #a855f7); }
+        
+        .live-indicator { display: inline-flex; align-items: center; font-size: 0.8rem; margin-top: 10px; color: #cbd5e1; }
+        .dot { width: 8px; height: 8px; background: #f43f5e; border-radius: 50%; margin-right: 8px; animation: blink 1.5s infinite; box-shadow: 0 0 8px #f43f5e; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        
+        .btn-radio { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(168, 85, 247, 0.3); margin-top: 15px; color: #e2e8f0; box-shadow: none; }
+        .btn-radio:hover { background: rgba(30, 41, 59, 0.9); border-color: #a855f7; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="registro-box" id="caja">
+        <div id="formularioArea">
+            <div class="logo-avatar">RADIO</div>
+            <h1>Magia y Poesía</h1>
+            
+            <div class="live-indicator"><div class="dot"></div> EN DIRECTO</div>
+            
+            <form id="registroForm">
+                <input type="text" id="nombre" placeholder="Tu Alias" required>
+                <input type="email" id="email" placeholder="Tu Correo" required>
+                <button type="submit" id="btnEnviar">UNETE A LA TRIBU</button>
+            </form>
+
+            <button class="btn-radio" onclick="window.open('radio.html', '_blank')">ESCUCHA LA RADIO</button>
+            <p id="contador" style="font-size: 0.8rem; opacity: 0.7; margin-top: 15px;"></p>
+        </div>
+
+        <div id="graciasArea" class="hidden">
+            <h2>¡Bienvenido!</h2>
+            <p>Tu esencia ahora forma parte de nuestra estación.</p>
+            <button onclick="location.reload()">Volver</button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = 'sb_publishable_-TqIb46WKe8f1Tjh7ftJvQ_kF6XtUv2';
+        const url = 'https://ibjxqdgfzohkzhepqfqa.supabase.co/rest/v1/usuarios';
+
+        // Función para actualizar contador
+        async function actualizarContador() {
+            try {
+                const response = await fetch(url + '?select=id&count=exact', { 
+                    headers: { 'apikey': apiKey, 'Range': '0-0', 'Prefer': 'count=exact' }
+                });
+                const count = response.headers.get('content-range').split('/')[1] || 0;
+                if(count > 0) document.getElementById('contador').innerText = count + " almas conectadas";
+            } catch(e) { console.error("Error al cargar contador:", e); }
+        }
+        actualizarContador();
+
+        // Envío del formulario
+        document.getElementById('registroForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnEnviar');
+            btn.innerText = "Conectando...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 
+                        'apikey': apiKey, 
+                        'Authorization': 'Bearer ' + apiKey, 
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({ 
+                        alias: document.getElementById('nombre').value, 
+                        email: document.getElementById('email').value
+                    })
+                });
+
+                if (res.ok) {
+                    document.getElementById('formularioArea').classList.add('hidden');
+                    document.getElementById('graciasArea').classList.remove('hidden');
+                } else {
+                    const err = await res.json();
+                    console.error(err);
+                    alert("Error al conectar: " + (err.message || "Revisa la consola"));
+                    btn.innerText = "UNITE A LA TRIBU";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                alert("Error de red.");
+                btn.innerText = "UNIRTE A LA TRIBU";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
