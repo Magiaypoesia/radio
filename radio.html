@@ -480,18 +480,27 @@
             .menu {
                 justify-content: center;
                 position: relative;
+                padding-right: 50px;
             }
             .theme-toggle-btn {
                 position: absolute;
                 right: 0;
-                top: 50%;
-                transform: translateY(-50%);
+                top: 0;
             }
             .card {
                 padding: 20px 15px;
             }
             .header-brand {
                 position: relative;
+            }
+            #djs .card > div > div {
+                flex-direction: column !important;
+                align-items: center !important;
+                text-align: center !important;
+            }
+            #djs .card span {
+                width: 100% !important;
+                text-align: center !important;
             }
         }
     </style>
@@ -532,7 +541,7 @@
             <button class="btn" onclick="show('djs')">HORARIOS DJS</button>
             <button class="btn" onclick="show('poesia')">POESÍA DEL DÍA</button>
             <button class="btn" onclick="show('clima')">CLIMA</button>
-            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema" style="position: absolute; right: 0;">🌙</button>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
         </div>
 
         <div id="inicio" class="view" style="display:block;">
@@ -727,23 +736,41 @@
                     return;
                 }
 
-                let html = '<div style="display: flex; flex-direction: column; gap: 12px; text-align: center; max-width: 500px; margin: 0 auto;">';
-                data.forEach(item => {
+                let html = '<div style="display: flex; flex-direction: column; gap: 12px; text-align: center; max-width: 500px; margin: 0 auto;" id="dj-list-container">';
+                data.forEach((item, index) => {
                     if (isAdmin) {
                         html += `
-                            <div style="background: var(--input-bg); padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px;">
-                                <strong style="color: #a855f7; text-transform: capitalize; font-size: 0.95rem;">${item.dia}</strong>
-                                <div style="display: flex; gap: 10px;">
-                                    <input type="text" id="dj-nombre-${item.id}" value="${item.dj_nombre}" class="input-edit" placeholder="Nombre DJ">
-                                    <input type="text" id="dj-horario-${item.id}" value="${item.horario}" class="input-edit" placeholder="Horario">
+                            <div class="dj-row-admin" data-id="${item.id}" style="background: var(--input-bg); padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <input type="text" id="dj-dia-${item.id}" value="${item.dia}" class="input-edit" style="width: 45%;" placeholder="Día (Ej: Lunes)">
+                                    <button class="btn" onclick="eliminarFilaDj(${item.id})" style="background: #ef4444; color: #fff; padding: 4px 10px; font-size: 0.75rem;">Eliminar</button>
+                                </div>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                                        <input type="text" id="dj-nombre-${item.id}" value="${item.dj_nombre || ''}" class="input-edit" placeholder="DJ 1">
+                                        <div style="display: flex; gap: 5px;">
+                                            <input type="time" id="dj-horario-inicio-${item.id}" value="${item.horario ? item.horario.split('-')[0]?.trim() || '00:00' : '00:00'}" class="input-edit" style="width: 100%;">
+                                            <span style="align-self: center; color: var(--text-color);">-</span>
+                                            <input type="time" id="dj-horario-fin-${item.id}" value="${item.horario ? item.horario.split('-')[1]?.trim() || '12:00' : '12:00'}" class="input-edit" style="width: 100%;">
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                                        <input type="text" id="dj-nombre2-${item.id}" value="${item.dj_nombre2 || ''}" class="input-edit" placeholder="DJ 2 (Opcional)">
+                                        <div style="display: flex; gap: 5px;">
+                                            <input type="time" id="dj-horario2-inicio-${item.id}" value="${item.horario2 ? item.horario2.split('-')[0]?.trim() || '12:00' : '12:00'}" class="input-edit" style="width: 100%;">
+                                            <span style="align-self: center; color: var(--text-color);">-</span>
+                                            <input type="time" id="dj-horario2-fin-${item.id}" value="${item.horario2 ? item.horario2.split('-')[1]?.trim() || '23:59' : '23:59'}" class="input-edit" style="width: 100%;">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         `;
                     } else {
+                        const djsTexto = item.dj_nombre2 ? `${item.dj_nombre} (${item.horario}) y ${item.dj_nombre2} (${item.horario2 || ''})` : `${item.dj_nombre} (${item.horario})`;
                         html += `
                             <div style="background: var(--input-bg); padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; text-align: center;">
                                 <span style="font-weight: 700; text-transform: capitalize; color: var(--text-color); width: 40%; text-align: left;">${item.dia}:</span>
-                                <span style="color: #a855f7; font-weight: 600; width: 60%; text-align: right;">${item.dj_nombre} (${item.horario})</span>
+                                <span style="color: #a855f7; font-weight: 600; width: 60%; text-align: right;">${djsTexto}</span>
                             </div>
                         `;
                     }
@@ -752,7 +779,8 @@
 
                 if (isAdmin) {
                     html += `
-                        <div style="margin-top: 20px; display: flex; justify-content: center; gap: 15px;">
+                        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                            <button class="btn" onclick="agregarFilaDj()" style="background: #10b981; color: #fff; font-size: 0.85rem; padding: 8px 20px;">+ Agregar Día</button>
                             <button class="btn" onclick="guardarCambiosDjs()" style="background: #9333ea; color: #fff; font-size: 0.85rem; padding: 8px 20px;">Guardar Cambios</button>
                             <button class="btn" onclick="salirAdmin()" style="font-size: 0.85rem; padding: 8px 20px;">Salir de Admin</button>
                         </div>
@@ -767,6 +795,55 @@
             } catch (err) {
                 console.error(err);
                 container.innerHTML = '<p style="color: #ef4444;">Error al cargar los horarios de DJs.</p>';
+            }
+        }
+
+        function agregarFilaDj() {
+            const listContainer = document.getElementById('dj-list-container');
+            const tempId = 'new_' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'dj-row-admin';
+            div.dataset.id = tempId;
+            div.style.cssText = "background: var(--input-bg); padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;";
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <input type="text" id="dj-dia-${tempId}" value="Lunes" class="input-edit" style="width: 45%;" placeholder="Día (Ej: Lunes)">
+                    <button class="btn" onclick="this.parentElement.parentElement.remove()" style="background: #ef4444; color: #fff; padding: 4px 10px; font-size: 0.75rem;">Eliminar</button>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                        <input type="text" id="dj-nombre-${tempId}" value="" class="input-edit" placeholder="DJ 1">
+                        <div style="display: flex; gap: 5px;">
+                            <input type="time" id="dj-horario-inicio-${tempId}" value="00:00" class="input-edit" style="width: 100%;">
+                            <span style="align-self: center; color: var(--text-color);">-</span>
+                            <input type="time" id="dj-horario-fin-${tempId}" value="12:00" class="input-edit" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                        <input type="text" id="dj-nombre2-${tempId}" value="" class="input-edit" placeholder="DJ 2 (Opcional)">
+                        <div style="display: flex; gap: 5px;">
+                            <input type="time" id="dj-horario2-inicio-${tempId}" value="12:00" class="input-edit" style="width: 100%;">
+                            <span style="align-self: center; color: var(--text-color);">-</span>
+                            <input type="time" id="dj-horario2-fin-${tempId}" value="23:59" class="input-edit" style="width: 100%;">
+                        </div>
+                    </div>
+                </div>
+            `;
+            listContainer.appendChild(div);
+        }
+
+        async function eliminarFilaDj(id) {
+            if (!confirm("¿Estás seguro de eliminar este horario?")) return;
+            if (String(id).startsWith('new_')) {
+                document.querySelector(`[data-id="${id}"]`).remove();
+                return;
+            }
+            try {
+                const { error } = await _supabase.from('djs_schedule').delete().eq('id', id);
+                if (error) throw error;
+                cargarDjs();
+            } catch (err) {
+                alert("Error al eliminar el registro.");
             }
         }
 
@@ -817,23 +894,65 @@
 
         async function guardarCambiosDjs() {
             try {
-                const { data, error } = await _supabase.from('djs_schedule').select('id');
-                if (error) throw error;
+                const filas = document.querySelectorAll('.dj-row-admin');
+                
+                // Obtener IDs actuales en la base de datos para saber cuáles actualizar o borrar
+                const { data: dataActual, error: errActual } = await _supabase.from('djs_schedule').select('id');
+                if (errActual) throw errActual;
+                
+                const idsActuales = dataActual.map(item => String(item.id));
+                const idsEnPantalla = [];
 
-                for (let item of data) {
-                    const nuevoNombre = document.getElementById(`dj-nombre-${item.id}`).value;
-                    const nuevoHorario = document.getElementById(`dj-horario-${item.id}`).value;
+                for (let fila of filas) {
+                    const idStr = fila.dataset.id;
+                    const diaVal = document.getElementById(`dj-dia-${idStr}`).value;
+                    const nombreVal = document.getElementById(`dj-nombre-${idStr}`).value;
+                    const nombre2Val = document.getElementById(`dj-nombre2-${idStr}`).value;
+                    
+                    const horaInicio1 = document.getElementById(`dj-horario-inicio-${idStr}`).value;
+                    const horaFin1 = document.getElementById(`dj-horario-fin-${idStr}`).value;
+                    const horarioVal = `${horaInicio1} - ${horaFin1}`;
 
-                    await _supabase
-                        .from('djs_schedule')
-                        .update({ dj_nombre: nuevoNombre, horario: nuevoHorario })
-                        .eq('id', item.id);
+                    let horario2Val = null;
+                    if (nombre2Val && nombre2Val.trim() !== "") {
+                        const horaInicio2 = document.getElementById(`dj-horario2-inicio-${idStr}`).value;
+                        const horaFin2 = document.getElementById(`dj-horario2-fin-${idStr}`).value;
+                        horario2Val = `${horaInicio2} - ${horaFin2}`;
+                    }
+
+                    if (idStr.startsWith('new_')) {
+                        // Insertar nuevo registro
+                        const { error: insertErr } = await _supabase
+                            .from('djs_schedule')
+                            .insert([{ dia: diaVal, dj_nombre: nombreVal, dj_nombre2: nombre2Val, horario: horarioVal, horario2: horario2Val }]);
+                        if (insertErr) throw insertErr;
+                    } else {
+                        idsEnPantalla.push(idStr);
+                        // Actualizar registro existente
+                        const { error: updateErr } = await _supabase
+                            .from('djs_schedule')
+                            .update({ dia: diaVal, dj_nombre: nombreVal, dj_nombre2: nombre2Val, horario: horarioVal, horario2: horario2Val })
+                            .eq('id', idStr);
+                        if (updateErr) throw updateErr;
+                    }
+                }
+
+                // Borrar los que fueron eliminados de la interfaz
+                for (let idAntiguo of idsActuales) {
+                    if (!idsEnPantalla.includes(idAntiguo)) {
+                        const { error: deleteErr } = await _supabase
+                            .from('djs_schedule')
+                            .delete()
+                            .eq('id', idAntiguo);
+                        if (deleteErr) throw deleteErr;
+                    }
                 }
 
                 alert("¡Horarios actualizados exitosamente!");
                 isAdmin = false;
                 cargarDjs();
             } catch (err) {
+                console.error(err);
                 alert("Hubo un error al guardar los cambios.");
             }
         }
