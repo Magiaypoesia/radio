@@ -76,32 +76,44 @@
 <body>
 
     <div class="registro-box" id="caja">
-        <div id="formularioArea">
+        <div id="inicioArea">
             <div class="logo-avatar">RADIO</div>
             <h1>Magia y Poesía</h1>
             
             <div class="live-indicator"><div class="dot"></div> EN DIRECTO</div>
+            
+            <button id="btnAbrirRegistro">REGISTRO DE USUARIOS</button>
+
+            <button class="btn-radio" onclick="window.location.href='radio.html'">ESCUCHA LA RADIO</button>
+            <p id="contador" style="font-size: 0.8rem; opacity: 0.7; margin-top: 10px; margin-bottom: 0;"></p>
+        </div>
+
+        <div id="formularioArea" class="hidden">
+            <div class="logo-avatar">RADIO</div>
+            <h1>Magia y Poesía</h1>
             
             <form id="registroForm">
                 <input type="text" id="nombre" placeholder="Tu Alias" required>
                 <input type="email" id="email" placeholder="Tu Correo" required>
                 <button type="submit" id="btnEnviar">UNETE A LA TRIBU</button>
             </form>
-
-            <button class="btn-radio" onclick="window.location.href='radio.html'">ESCUCHA LA RADIO</button>
-            <p id="contador" style="font-size: 0.8rem; opacity: 0.7; margin-top: 10px; margin-bottom: 0;"></p>
         </div>
 
         <div id="graciasArea" class="hidden">
             <h2>¡Bienvenido!</h2>
             <p>Tu esencia ahora forma parte de nuestra estación.</p>
-            <button onclick="location.reload()">Volver</button>
         </div>
     </div>
 
     <script>
         const apiKey = 'sb_publishable_-TqIb46WKe8f1Tjh7ftJvQ_kF6XtUv2';
         const url = 'https://ibjxqdgfzohkzhepqfqa.supabase.co/rest/v1/usuarios';
+
+        // Eventos para mostrar el cuadro de registro al hacer clic en "Registrar"
+        document.getElementById('btnAbrirRegistro').addEventListener('click', () => {
+            document.getElementById('inicioArea').classList.add('hidden');
+            document.getElementById('formularioArea').classList.remove('hidden');
+        });
 
         // Función para reproducir sonido de éxito al enviar
         function reproducirSonidoExito() {
@@ -159,6 +171,15 @@
                     reproducirSonidoExito();
                     document.getElementById('formularioArea').classList.add('hidden');
                     document.getElementById('graciasArea').classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        document.getElementById('graciasArea').classList.add('hidden');
+                        document.getElementById('inicioArea').classList.remove('hidden');
+                        document.getElementById('registroForm').reset();
+                        btn.innerText = "UNETE A LA TRIBU";
+                        btn.disabled = false;
+                        actualizarContador();
+                    }, 3000);
                 } else {
                     const err = await res.json();
                     console.error(err);
