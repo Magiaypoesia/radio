@@ -261,11 +261,26 @@
             position: relative;
         }
 
+        .radio-title { 
+            font-weight: 900; 
+            font-size: clamp(1.5rem, 4vw, 2rem); 
+            text-transform: uppercase; 
+            margin: 0; 
+            color: var(--text-color);
+        }
+
+        .menu { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+            justify-content: center; 
+            align-items: center;
+            flex-wrap: wrap;
+            width: 100%;
+            position: relative;
+        }
+
         .theme-toggle-btn {
-            position: absolute;
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
             background: var(--btn-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
@@ -283,23 +298,6 @@
         .theme-toggle-btn:hover {
             background: var(--btn-hover);
             border-color: #a855f7;
-        }
-
-        .radio-title { 
-            font-weight: 900; 
-            font-size: clamp(1.5rem, 4vw, 2rem); 
-            text-transform: uppercase; 
-            margin: 0; 
-            color: var(--text-color);
-        }
-
-        .menu { 
-            display: flex; 
-            gap: 15px; 
-            margin-bottom: 30px; 
-            justify-content: center; 
-            flex-wrap: wrap;
-            width: 100%;
         }
 
         .btn { 
@@ -479,18 +477,21 @@
                 flex-direction: column;
                 align-items: center;
             }
+            .menu {
+                justify-content: center;
+                position: relative;
+            }
+            .theme-toggle-btn {
+                position: absolute;
+                right: 0;
+                top: 50%;
+                transform: translateY(-50%);
+            }
             .card {
                 padding: 20px 15px;
             }
             .header-brand {
                 position: relative;
-            }
-            .theme-toggle-btn {
-                position: absolute;
-                right: 10px;
-                top: 50%;
-                transform: translateY(-50%);
-                margin-top: 0;
             }
         }
     </style>
@@ -523,7 +524,6 @@
 
     <div class="container">
         <div class="header-brand">
-            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
             <h1 class="radio-title">Radio Magia y Poesía</h1>
         </div>
         
@@ -532,6 +532,7 @@
             <button class="btn" onclick="show('djs')">HORARIOS DJS</button>
             <button class="btn" onclick="show('poesia')">POESÍA DEL DÍA</button>
             <button class="btn" onclick="show('clima')">CLIMA</button>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema" style="position: absolute; right: 0;">🌙</button>
         </div>
 
         <div id="inicio" class="view" style="display:block;">
@@ -726,7 +727,7 @@
                     return;
                 }
 
-                let html = '<div style="display: flex; flex-direction: column; gap: 12px; text-align: left; max-width: 500px; margin: 0 auto;">';
+                let html = '<div style="display: flex; flex-direction: column; gap: 12px; text-align: center; max-width: 500px; margin: 0 auto;">';
                 data.forEach(item => {
                     if (isAdmin) {
                         html += `
@@ -740,9 +741,9 @@
                         `;
                     } else {
                         html += `
-                            <div style="background: var(--input-bg); padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-weight: 700; text-transform: capitalize; color: var(--text-color);">${item.dia}:</span>
-                                <span style="color: #a855f7; font-weight: 600;">${item.dj_nombre} (${item.horario})</span>
+                            <div style="background: var(--input-bg); padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; text-align: center;">
+                                <span style="font-weight: 700; text-transform: capitalize; color: var(--text-color); width: 40%; text-align: left;">${item.dia}:</span>
+                                <span style="color: #a855f7; font-weight: 600; width: 60%; text-align: right;">${item.dj_nombre} (${item.horario})</span>
                             </div>
                         `;
                     }
